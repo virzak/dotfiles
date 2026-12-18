@@ -2,8 +2,27 @@
 # guarded so the same file works on Windows and in a Linux codespace where
 # most of the modules are not installed.
 
-foreach ($m in 'Terminal-Icons', 'PSScriptAnalyzer', 'PSWindowsUpdate', 'Microsoft.Graph.Users') {
-  if (Get-Module -ListAvailable -Name $m) { Import-Module $m }
+# Import optional modules lazily, on the first Get-ChildItem (dir, gci, ls on Windows) or once
+# the prompt has been idle for 3 s: the module scan plus Terminal-Icons cost ~0.75 s of a ~1.7 s
+# start on a phone. A lookup hook rather than a Get-ChildItem wrapper keeps tab completion.
+function Import-ProfileModules {
+  if ($global:ProfileModulesLoaded) { return }
+  $global:ProfileModulesLoaded = $true
+  $ExecutionContext.InvokeCommand.PreCommandLookupAction = $null
+  foreach ($m in 'Terminal-Icons', 'PSScriptAnalyzer', 'PSWindowsUpdate', 'Microsoft.Graph.Users') {
+    if (Get-Module -ListAvailable -Name $m) { Import-Module $m -Global }
+  }
+}
+$ExecutionContext.InvokeCommand.PreCommandLookupAction = {
+  param($name)
+  if ($name -in 'Get-ChildItem', 'gci', 'dir', 'ls') { Import-ProfileModules }
+}
+# PSReadLine raises OnIdle repeatedly while it waits for input.
+$null = Register-EngineEvent PowerShell.OnIdle -MessageData ([datetime]::UtcNow.AddSeconds(3)) -Action {
+  if ([datetime]::UtcNow -ge $Event.MessageData) {
+    Import-ProfileModules
+    Unregister-Event -SubscriptionId $EventSubscriber.SubscriptionId
+  }
 }
 if ($env:ChocolateyInstall -and (Test-Path "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1")) {
   Import-Module "$env:ChocolateyInstall\helpers\chocolateyProfile.psm1"
