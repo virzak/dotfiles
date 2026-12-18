@@ -1,3 +1,4 @@
 # These files are consumed on Linux (codespaces); CRLF breaks them.
 *.sh text eol=lf
 .inputrc text eol=lf
+*.bash text eol=lf
