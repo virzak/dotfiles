@@ -59,3 +59,13 @@ function sln {
     else { Write-Error "More than one solution in ${PWD}: $($solutions.Name -join ', ')" }
 }
 }
+
+# A pane Windows Terminal duplicated from an ssh session starts in
+# ~/.ssh-hosts/<host> (see wt-ssh-pane.bash, sourced by the remote ~/.bashrc).
+# Go back to that host, in the directory its last prompt was in.
+if ($IsWindows -and $PWD.Path -like "$HOME\.ssh-hosts\*" -and -not $env:CLAUDECODE) {
+  $sshHost = Split-Path $PWD.Path -Leaf
+  Set-Location $HOME
+  ssh -t $sshHost 'cd "$(cat ~/.cache/wt-last-dir 2>/dev/null)" 2>/dev/null; exec bash -l'
+  Remove-Variable sshHost
+}

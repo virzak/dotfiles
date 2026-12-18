@@ -34,6 +34,8 @@ add_to_bashrc() { grep -qxF "$1" ~/.bashrc 2>/dev/null || echo "$1" >>~/.bashrc;
 if [ -z "$IS_TERMUX" ]; then
   add_to_bashrc "export PATH=\"$INSTALL_DIR:\$PATH\""
   add_to_bashrc 'eval "$(oh-my-posh --init --shell bash --config ~/.vityusha-ohmyposhv3-v2.json)"'
+  # After oh-my-posh, so its placeholder wins (see the file).
+  add_to_bashrc '[ -f ~/.wt-ssh-pane.bash ] && . ~/.wt-ssh-pane.bash'
 fi
 
 # Fonts. Termux reads exactly one font, ~/.termux/font.ttf; keep a custom one if present.
@@ -69,6 +71,7 @@ ln -srfv $dotFilesDir/settings.json ~/.vscode-remote/data/Machine/settings.json
 ln -srfv $dotFilesDir/.actrc ~/.actrc
 ln -srfv $dotFilesDir/.gitconfig ~/.gitconfig
 ln -srfv $dotFilesDir/.inputrc ~/.inputrc
+ln -srfv $dotFilesDir/wt-ssh-pane.bash ~/.wt-ssh-pane.bash
 ln -srfv $dotFilesDir/.vityusha-ohmyposhv3-v2.json ~/.vityusha-ohmyposhv3-v2.json
 ln -srfv $dotFilesDir/difftool.sh ~/difftool.sh
 ln -srfv $dotFilesDir/gitconflict.sh ~/gitconflict.sh
